@@ -1,3 +1,4 @@
 node_modules/
 .orca/
 scripts/screenshots/panel.bundle.js
+promo/

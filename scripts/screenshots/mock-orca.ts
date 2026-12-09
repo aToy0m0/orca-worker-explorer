@@ -111,6 +111,18 @@ const orca = {
 }
 Object.assign(globalThis, { orca })
 
+// Used by the promo video: puts files into a demo folder, as a drop from another app would,
+// then lets the panel reload (it reloads when its window gets focus).
+const demo = {
+  addFiles(folder: string, names: string[]) {
+    const node = find(folder)
+    if (node === null) throw new Error(`demo: no folder ${folder}`)
+    for (const name of names) node[name] = 1
+    window.dispatchEvent(new Event('focus'))
+  }
+}
+Object.assign(globalThis, { __demo: demo })
+
 // Stands in for the theme variables Orca passes to the frame.
 const palette = theme === 'dark'
   ? { background: '#18181b', foreground: '#ececef', 'muted-foreground': '#a1a1aa', accent: '#2a2a30', 'accent-foreground': '#fafafa', border: '#2f2f35', popover: '#222226', 'popover-foreground': '#ececef', ring: '#71717a', destructive: '#f87171' }

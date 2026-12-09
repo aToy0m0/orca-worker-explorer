@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p .",
-    "screenshots": "node scripts/screenshots/capture.mjs"
+    "screenshots": "node scripts/screenshots/capture.mjs",
+    "promo": "node scripts/video/record.mjs"
   },
   "devDependencies": {
     "@types/node": "22.10.2",
