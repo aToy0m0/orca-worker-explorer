@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Worker Explorer screenshot stage</title>
+<style>
+  :root { --bg1: #eef2ff; --bg2: #f8fafc; --fg: #0f172a; --muted: #475569; --chip: #ffffff; --chip-fg: #1e293b; --card: #ffffff; --line: #e2e8f0; --accent: #2563eb; }
+  :root.dark { --bg1: #0b1020; --bg2: #151a2b; --fg: #f1f5f9; --muted: #94a3b8; --chip: #1e2436; --chip-fg: #e2e8f0; --card: #18181b; --line: #2f2f35; --accent: #60a5fa; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; align-items: center; gap: 56px; padding: 0 72px;
+    background: radial-gradient(circle at 15% 20%, var(--bg1), var(--bg2) 60%);
+    color: var(--fg); font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .copy { flex: 1; min-width: 0; }
+  .eyebrow { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--accent); font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+  h1 { margin: 18px 0 12px; font-size: 46px; line-height: 1.15; letter-spacing: -.01em; }
+  p.lead { margin: 0 0 26px; color: var(--muted); font-size: 19px; line-height: 1.6; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--chip); color: var(--chip-fg); font-size: 16px; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
+  li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+  .window { flex: none; width: 460px; border-radius: 14px; overflow: hidden; background: var(--card); border: 1px solid var(--line); box-shadow: 0 30px 70px rgb(15 23 42 / .22); }
+  .bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); font: 13px "Segoe UI", sans-serif; color: var(--muted); }
+  .bar span { padding: 4px 9px; border-radius: 6px; }
+  .bar span.on { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--fg); font-weight: 600; }
+  iframe { display: block; width: 100%; border: 0; background: var(--card); }
+  .demo { position: absolute; right: 18px; bottom: 12px; font-size: 12px; color: var(--muted); opacity: .8; }
+</style>
+</head>
+<body>
+<section class="copy">
+  <span class="eyebrow" id="eyebrow"></span>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <ul id="points"></ul>
+</section>
+<div class="window">
+  <div class="bar"><span>Home</span><span>Connectors</span><span>Chat</span><span>Files</span><span class="on">Worker Explorer</span></div>
+  <iframe id="panel" title="Worker Explorer"></iframe>
+</div>
+<div class="demo">Demo data</div>
+<script>
+  const q = new URLSearchParams(location.search)
+  const theme = q.get('theme') === 'dark' ? 'dark' : 'light'
+  document.documentElement.classList.toggle('dark', theme === 'dark')
+  const scenes = {
+    cover: {
+      eyebrow: 'Orca plugin',
+      title: 'Worker Explorer',
+      lead: 'Browse any folder on your computer without leaving the Bot screen.',
+      points: ['Folder tabs side by side, with pinned favorites', 'Back, forward, up, a path box and the system folder picker', 'Right-click menu and drag-and-drop copying']
+    },
+    tabs: {
+      eyebrow: 'Tabs & pins',
+      title: 'Keep the folders\nyou use in tabs',
+      lead: 'Double-click a tab to pin it. Pinned folders, such as Downloads, appear in every Worker Explorer.',
+      points: ['Back, forward and up, like a file manager', 'Type a path and press Enter to jump', 'Expand folders in place, just like Orca’s file tree']
+    },
+    menu: {
+      eyebrow: 'Right-click menu',
+      title: 'The right-click\nmenu you expect',
+      lead: 'New files and folders, copy path, duplicate, rename, and delete to the trash.',
+      points: ['Open with the default app or VS Code', 'Reveal in File Explorer or Finder', 'Never overwrites; deleting goes to the trash']
+    },
+    drop: {
+      eyebrow: 'Drag & drop',
+      title: 'Drop files in\nto copy them',
+      lead: 'Drag files or folders from File Explorer or Finder onto the list to copy them into the folder.',
+      points: ['Drop onto a folder row to copy into it', 'Existing items are kept; copies get “- Copy”', 'Theme follows Orca, or pick light or dark']
+    },
+    pin: {
+      eyebrow: 'Tab menu',
+      title: 'Pin or close\nfrom the tab menu',
+      lead: 'Right-click a tab to pin, unpin, copy its path or close it. Pinned tabs show a pin in the folder icon.',
+      points: ['Shown in every Worker Explorer', 'The UI follows Orca’s language', 'Works on Windows and macOS']
+    }
+  }
+  const s = scenes[q.get('scene')] ?? scenes.cover
+  document.getElementById('eyebrow').textContent = s.eyebrow
+  document.getElementById('title').innerText = s.title
+  document.getElementById('lead').textContent = s.lead
+  for (const p of s.points) document.getElementById('points').append(Object.assign(document.createElement('li'), { textContent: p }))
+  const frame = document.getElementById('panel')
+  frame.style.height = `${Math.min(innerHeight - 140, 720)}px`
+  const pass = new URLSearchParams({ theme })
+  for (const k of ['expand', 'lang']) if (q.get(k)) pass.set(k, q.get(k))
+  frame.src = `./frame.html?${pass}`
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "manifestVersion": 2,
+  "id": "worker-explorer",
+  "name": "Worker Explorer",
+  "version": "0.1.0",
+  "publisher": "atoy0m0",
+  "description": "An Explorer-style file browser for the Bot screen sidebar: folder tabs with pins, back/forward/up, a path bar, the OS folder picker, a right-click menu with Open With (VS Code), and drag-and-drop copying. Browsing never leaves the Bot screen. Follows Orca's language. Windows and macOS.",
+  "author": {
+    "name": "aToy0m0",
+    "url": "https://github.com/aToy0m0"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/aToy0m0/orca-worker-explorer",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Worker Explorer in the Orca Bot sidebar: a pinned Downloads tab, folder tabs, navigation buttons, a path bar and a folder tree (demo data)."
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-tabs.png",
+      "alt": "Folder tabs with a pinned Downloads tab, back/forward/up/refresh, the path bar and an expanded tree (demo data).",
+      "caption": "Folder tabs, pins, navigation and the tree (demo data)."
+    },
+    {
+      "path": "assets/screenshot-menu.png",
+      "alt": "Right-click menu on a file in the dark theme with the Open With submenu showing Default App and VS Code (demo data).",
+      "caption": "Right-click menu with Open With (dark theme, demo data).",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshot-drop.png",
+      "alt": "A folder row highlighted as a drop target for copying, and the gear menu with theme choices and folder pickers (demo data).",
+      "caption": "Drag-and-drop copying, theme and the OS folder picker (demo data)."
+    },
+    {
+      "path": "assets/screenshot-pin.png",
+      "alt": "Right-click menu on a pinned tab in the dark theme: unpin tab, copy path and close tab (demo data).",
+      "caption": "Pin, unpin or close tabs from the tab menu (dark theme, demo data).",
+      "theme": "dark"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "explorer",
+        "title": "Worker Explorer",
+        "icon": "folder",
+        "entry": "src/panel/main.ts",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
+}
