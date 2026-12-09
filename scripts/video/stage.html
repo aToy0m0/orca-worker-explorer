@@ -4,27 +4,76 @@
 <meta charset="utf-8">
 <title>Worker Explorer promo stage</title>
 <style>
-  :root { --bg1: #eef2ff; --bg2: #f8fafc; --fg: #0f172a; --muted: #475569; --chip: #ffffff; --card: #ffffff; --line: #e2e8f0; --accent: #2563eb; }
-  :root.dark { --bg1: #0b1020; --bg2: #151a2b; --fg: #f1f5f9; --muted: #94a3b8; --chip: #1e2436; --card: #18181b; --line: #2f2f35; --accent: #60a5fa; }
+  :root {
+    --bg1: #e0e7ff; --bg2: #f8fafc; --fg: #0f172a; --muted: #475569; --chip: #ffffff; --accent: #2563eb;
+    --app: #ffffff; --app-side: #f4f4f5; --app-line: #e4e4e7; --app-fg: #18181b; --app-muted: #71717a; --bubble: #f4f4f5; --mine: #2563eb;
+  }
+  :root.dark {
+    --bg1: #1e1b4b; --bg2: #0b1020; --fg: #f1f5f9; --muted: #94a3b8; --chip: #1e2436; --accent: #60a5fa;
+    --app: #18181b; --app-side: #111113; --app-line: #2f2f35; --app-fg: #ececef; --app-muted: #a1a1aa; --bubble: #26262b; --mine: #3b82f6;
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    display: flex; align-items: center; gap: 56px; padding: 0 64px;
-    background: radial-gradient(circle at 15% 20%, var(--bg1), var(--bg2) 60%);
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 12% 18%, var(--bg1), var(--bg2) 62%);
     color: var(--fg); font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-    overflow: hidden; transition: background .6s, color .6s;
+    transition: background .6s, color .6s;
   }
-  .copy { flex: 1; min-width: 0; transition: opacity .35s, transform .35s; }
-  .copy.out { opacity: 0; transform: translateY(8px); }
-  .eyebrow { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--chip); color: var(--accent); font-size: 15px; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
-  h1 { margin: 18px 0 14px; font-size: 48px; line-height: 1.12; letter-spacing: -.01em; white-space: pre-line; }
-  p.lead { margin: 0; color: var(--muted); font-size: 21px; line-height: 1.55; white-space: pre-line; }
-  code { font: 18px Consolas, monospace; padding: 6px 10px; border-radius: 8px; background: var(--chip); color: var(--fg); display: inline-block; margin-top: 18px; }
-  .window { flex: none; width: 430px; border-radius: 14px; overflow: hidden; background: var(--card); border: 1px solid var(--line); box-shadow: 0 30px 70px rgb(15 23 42 / .22); transition: background .6s, border-color .6s; }
-  .bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); font: 13px "Segoe UI", sans-serif; color: var(--muted); }
-  .bar span { padding: 4px 9px; border-radius: 6px; }
-  .bar span.on { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--fg); font-weight: 600; }
-  iframe { display: block; width: 100%; height: 590px; border: 0; background: var(--card); }
+  .copy { position: absolute; left: 56px; top: 0; bottom: 0; width: 330px; display: flex; flex-direction: column; justify-content: center; z-index: 3; transition: opacity .35s, transform .35s; }
+  .copy.out { opacity: 0; transform: translateY(10px); }
+  .eyebrow { align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: var(--chip); color: var(--accent); font-size: 15px; font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+  h1 { margin: 16px 0 12px; font-size: 44px; line-height: 1.12; letter-spacing: -.01em; white-space: pre-line; }
+  p.lead { margin: 0; color: var(--muted); font-size: 19px; line-height: 1.55; white-space: pre-line; }
+
+  /* The Bot screen, floating at an angle. */
+  #win {
+    position: absolute; left: 360px; top: 52px; width: 880px; height: 616px;
+    display: grid; grid-template-rows: 34px 1fr; border-radius: 14px; overflow: hidden;
+    background: var(--app); color: var(--app-fg); border: 1px solid var(--app-line);
+    box-shadow: 0 50px 90px rgb(15 23 42 / .32), 0 10px 24px rgb(15 23 42 / .16);
+    font: 13px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    transform-origin: 50% 50%;
+    transition: transform 1.4s cubic-bezier(.45,0,.2,1), background .6s, border-color .6s;
+  }
+  #win.cam-far { transform: perspective(1700px) translate3d(30px, 10px, -160px) rotateY(-26deg) rotateX(12deg) rotateZ(2deg); }
+  #win.cam-drift { transform: perspective(1700px) translate3d(10px, 0, -120px) rotateY(-20deg) rotateX(9deg) rotateZ(1.5deg); }
+  #win.cam-work { transform: perspective(1700px) translate3d(-10px, 0, -40px) rotateY(-11deg) rotateX(5deg) rotateZ(.5deg); }
+  .titlebar { display: flex; align-items: center; gap: 7px; padding: 0 12px; border-bottom: 1px solid var(--app-line); background: var(--app-side); }
+  .titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #d4d4d8; }
+  .titlebar span { margin-left: 10px; color: var(--app-muted); font-size: 12px; }
+  .body { display: grid; grid-template-columns: 150px 1fr 380px; min-height: 0; }
+  .nav { padding: 12px 8px; background: var(--app-side); border-right: 1px solid var(--app-line); display: grid; align-content: start; gap: 2px; }
+  .nav b { padding: 4px 8px 8px; font-size: 11px; color: var(--app-muted); text-transform: uppercase; letter-spacing: .06em; }
+  .nav span { padding: 6px 8px; border-radius: 6px; color: var(--app-muted); }
+  .nav span.on { background: color-mix(in srgb, var(--app-muted) 16%, transparent); color: var(--app-fg); font-weight: 600; }
+  .chat { display: grid; grid-template-rows: 40px 1fr auto; min-width: 0; border-right: 1px solid var(--app-line); }
+  .chat header { display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--app-line); font-weight: 600; }
+  .msgs { padding: 14px; display: grid; align-content: start; gap: 10px; }
+  .msg { max-width: 88%; padding: 8px 11px; border-radius: 12px; background: var(--bubble); line-height: 1.45; }
+  .msg.me { justify-self: end; background: var(--mine); color: #fff; }
+  .composer { margin: 12px; padding: 10px 12px; border: 1px solid var(--app-line); border-radius: 10px; color: var(--app-muted); }
+  .side { display: grid; grid-template-rows: 36px 1fr; min-height: 0; }
+  .side .bar { display: flex; gap: 4px; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--app-line); color: var(--app-muted); }
+  .side .bar span { padding: 4px 8px; border-radius: 6px; }
+  .side .bar span.on { background: color-mix(in srgb, var(--app-muted) 16%, transparent); color: var(--app-fg); font-weight: 600; }
+  #panel { display: block; width: 100%; height: 100%; border: 0; background: var(--app); }
+
+  /* The system folder dialog (a separate window, so it is not tilted). */
+  #dialog { position: absolute; left: 470px; top: 150px; width: 520px; z-index: 6; border-radius: 10px; overflow: hidden; background: #fff; color: #18181b; font: 13px "Segoe UI", sans-serif; box-shadow: 0 30px 70px rgb(0 0 0 / .35); opacity: 0; transform: scale(.96); pointer-events: none; transition: opacity .25s, transform .25s; }
+  #dialog.show { opacity: 1; transform: none; }
+  #dialog .t { padding: 10px 14px; background: #f4f4f5; border-bottom: 1px solid #e4e4e7; font-weight: 600; }
+  #dialog .addr { margin: 10px 14px 0; padding: 6px 10px; border: 1px solid #d4d4d8; border-radius: 6px; color: #52525b; }
+  #dialog .cols { display: grid; grid-template-columns: 140px 1fr; gap: 10px; padding: 10px 14px; height: 190px; }
+  #dialog .cols div { display: grid; align-content: start; gap: 2px; }
+  #dialog .cols span { padding: 5px 8px; border-radius: 5px; }
+  #dialog .cols span.sel { background: #dbeafe; }
+  #dialog .cols .places span { color: #52525b; }
+  #dialog .f::before { content: "📁 "; }
+  #dialog .btns { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid #e4e4e7; }
+  #dialog button { font: inherit; padding: 6px 16px; border-radius: 6px; border: 1px solid #d4d4d8; background: #fff; }
+  #dialog button.ok { background: #2563eb; border-color: #2563eb; color: #fff; }
+
   .demo { position: absolute; right: 18px; bottom: 10px; font-size: 12px; color: var(--muted); opacity: .8; }
   #cursor { position: fixed; left: 0; top: 0; width: 22px; height: 22px; z-index: 10; pointer-events: none; transition: transform .7s cubic-bezier(.4,0,.2,1); filter: drop-shadow(0 2px 3px rgb(0 0 0 / .35)); }
   #ring { position: fixed; z-index: 9; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; pointer-events: none; }
@@ -32,10 +81,11 @@
   @keyframes ring { from { opacity: .9; transform: scale(.3); } to { opacity: 0; transform: scale(1.4); } }
   #ghost { position: fixed; left: 0; top: 0; z-index: 8; display: none; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 8px; background: #fff; color: #0f172a; font: 14px "Segoe UI", sans-serif; box-shadow: 0 10px 25px rgb(0 0 0 / .25); pointer-events: none; transition: transform .9s cubic-bezier(.4,0,.2,1); }
   #ghost .n { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; }
-  #card { position: fixed; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(circle at 50% 30%, var(--bg1), var(--bg2) 70%); opacity: 0; pointer-events: none; transition: opacity .5s; }
+  #card { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(circle at 50% 30%, var(--bg1), var(--bg2) 70%); opacity: 0; pointer-events: none; transition: opacity .6s; }
   #card.show { opacity: 1; }
   #card h1 { font-size: 64px; margin: 20px 0 10px; }
   #card img { width: 120px; height: 120px; }
+  #card code { font: 18px Consolas, monospace; padding: 6px 10px; border-radius: 8px; background: var(--chip); margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -43,12 +93,38 @@
   <span class="eyebrow" id="eyebrow"></span>
   <h1 id="title"></h1>
   <p class="lead" id="lead"></p>
-  <div id="extra"></div>
 </section>
-<div class="window">
-  <div class="bar"><span>Home</span><span>Connectors</span><span>Chat</span><span>Files</span><span class="on">Worker Explorer</span></div>
-  <iframe id="panel" title="Worker Explorer"></iframe>
+
+<div id="win" class="cam-far">
+  <div class="titlebar"><i></i><i></i><i></i><span>Bots</span></div>
+  <div class="body">
+    <nav class="nav"><b>Bots</b><span class="on">Release helper</span><span>Research</span><span>Inbox triage</span><span>Design review</span></nav>
+    <section class="chat">
+      <header>Release helper</header>
+      <div class="msgs">
+        <div class="msg me">Gather the screenshots and design assets for the release notes.</div>
+        <div class="msg">Done. I put the drafts next to the brand kit. Open them from the sidebar to check.</div>
+        <div class="msg me">Thanks — checking them now.</div>
+      </div>
+      <div class="composer">Message Release helper…</div>
+    </section>
+    <aside class="side">
+      <div class="bar"><span>Files</span><span>Chat</span><span class="on">Worker Explorer</span></div>
+      <iframe id="panel" title="Worker Explorer"></iframe>
+    </aside>
+  </div>
 </div>
+
+<div id="dialog">
+  <div class="t">Select Folder</div>
+  <div class="addr">This PC › Shared (D:)</div>
+  <div class="cols">
+    <div class="places"><span>Desktop</span><span>Documents</span><span>Downloads</span><span>Pictures</span><span>Shared (D:)</span></div>
+    <div><span class="f">archive</span><span class="f" id="pick-target">design-assets</span><span class="f">exports</span><span class="f">team-photos</span></div>
+  </div>
+  <div class="btns"><button type="button">Cancel</button><button type="button" class="ok" id="pick-ok">Select Folder</button></div>
+</div>
+
 <div class="demo">Demo data</div>
 <div id="card"></div>
 <div id="ghost"></div>
@@ -59,18 +135,27 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms))
   let theme = 'light'
   let lang = 'en'
-  const loadPanel = () => { $('panel').src = `../screenshots/frame.html?${new URLSearchParams({ theme, lang })}` }
+  const loadPanel = () => { $('panel').src = `../screenshots/frame.html?${new URLSearchParams({ theme, lang, tabs: 'two', expand: 'none' })}` }
   loadPanel()
 
   window.stage = {
-    async caption({ eyebrow, title, lead, extra = '' }) {
+    async caption({ eyebrow, title, lead }) {
       $('copy').classList.add('out')
       await wait(350)
       $('eyebrow').textContent = eyebrow
       $('title').textContent = title
       $('lead').textContent = lead
-      $('extra').innerHTML = extra
       $('copy').classList.remove('out')
+    },
+    camera(name) { $('win').className = `cam-${name}` },
+    /** Maps a point inside the panel frame to the page, through the window's 3D transform. */
+    mapPoint(fx, fy) {
+      const win = $('win')
+      let x = fx, y = fy
+      for (let el = $('panel'); el !== win; el = el.offsetParent) { x += el.offsetLeft; y += el.offsetTop }
+      const cx = win.offsetWidth / 2, cy = win.offsetHeight / 2
+      const p = new DOMMatrix(getComputedStyle(win).transform).transformPoint(new DOMPoint(x - cx, y - cy, 0, 1))
+      return { x: win.offsetLeft + cx + p.x / p.w, y: win.offsetTop + cy + p.y / p.w }
     },
     cursorTo(x, y) { $('cursor').style.transform = `translate(${x - 3}px, ${y - 2}px)` },
     ring(x, y) {
@@ -80,10 +165,12 @@
     },
     ghost(x, y, html) {
       const g = $('ghost')
-      if (html !== undefined) g.innerHTML = html
+      if (html !== undefined) g.innerHTML = html ?? ''
       g.style.display = html === null ? 'none' : 'flex'
       g.style.transform = `translate(${x + 14}px, ${y + 12}px)`
     },
+    dialog(show) { $('dialog').classList.toggle('show', show) },
+    selectInDialog() { $('pick-target').classList.add('sel') },
     setStageTheme(t) { document.documentElement.classList.toggle('dark', t === 'dark') },
     reloadPanel(next) { if (next.theme) theme = next.theme; if (next.lang) lang = next.lang; loadPanel() },
     card(html) { $('card').innerHTML = html ?? ''; $('card').classList.toggle('show', html != null) }

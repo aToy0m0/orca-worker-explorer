@@ -8,6 +8,10 @@ const theme = params.get('theme') === 'dark' ? 'dark' : 'light'
 const ROOT = 'C:\\Users\\demo\\projects\\acme-web'
 const DOCS = 'C:\\Users\\demo\\Documents\\notes'
 const DOWNLOADS = 'C:\\Users\\demo\\Downloads'
+const DESIGN = 'D:\\Shared\\design-assets'
+const SCREENSHOTS = 'C:\\Users\\demo\\Pictures\\screenshots'
+// ?tabs=two starts with fewer tabs, so the promo video can add folders.
+const twoTabs = params.get('tabs') === 'two'
 const day = (d: number, h = 10, m = 0) => new Date(2026, 10, d, h, m).getTime()
 
 type Node = { [name: string]: Node | number }
@@ -30,7 +34,9 @@ const tree: Record<string, Node> = {
     'vite.config.ts': 1
   },
   [DOCS]: { 'meeting-2026-11-20.md': 1, 'ideas.md': 1, 'screenshots': { 'draft.png': 1 } },
-  [DOWNLOADS]: { 'brand-kit': { 'logo.svg': 1 }, 'invoice-2026-11.pdf': 1, 'release-notes.md': 1, 'wallpaper.png': 1 }
+  [DOWNLOADS]: { 'brand-kit': { 'logo.svg': 1 }, 'invoice-2026-11.pdf': 1, 'release-notes.md': 1, 'wallpaper.png': 1 },
+  [DESIGN]: { icons: { 'app.svg': 1, 'tray.svg': 1 }, mockups: { 'home.fig': 1 }, 'brand-guide.pdf': 1, 'palette.json': 1 },
+  [SCREENSHOTS]: { 'bot-chat.png': 1, 'release-1.png': 1, 'release-2.png': 1, 'settings.png': 1 }
 }
 
 function find(path: string): Node | null {
@@ -70,7 +76,7 @@ const storage: Record<string, unknown> = {
     tabs: [
       { id: 'c', history: [DOWNLOADS], index: 0 },
       { id: 'a', history: ['C:\\Users\\demo\\projects', ROOT], index: 1 },
-      { id: 'b', history: [DOCS], index: 0 }
+      ...(twoTabs ? [] : [{ id: 'b', history: [DOCS], index: 0 }])
     ]
   },
   pins: [{ id: 'c', path: DOWNLOADS }],
@@ -82,7 +88,8 @@ const ok = { ok: true }
 const answers: Record<string, (input: { path?: string; parent?: string; name?: string }) => unknown> = {
   'fs.list': ({ path }) => list(path ?? ''),
   'fs.home': () => ({ path: 'C:\\Users\\demo' }),
-  'fs.pickFolder': () => ({ ok: true, path: null }),
+  // Waits for the promo video to choose a folder in its stand-in dialog.
+  'fs.pickFolder': () => new Promise((resolve) => { demo.pick = (path: string | null) => resolve({ ok: true, path }) }),
   'fs.openDefault': () => ok,
   'fs.openWith': () => ok,
   'fs.apps': () => ({ apps: [{ id: 'vscode', name: 'VS Code' }] }),
@@ -114,6 +121,7 @@ Object.assign(globalThis, { orca })
 // Used by the promo video: puts files into a demo folder, as a drop from another app would,
 // then lets the panel reload (it reloads when its window gets focus).
 const demo = {
+  pick: (_path: string | null) => {},
   addFiles(folder: string, names: string[]) {
     const node = find(folder)
     if (node === null) throw new Error(`demo: no folder ${folder}`)
