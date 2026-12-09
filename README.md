@@ -117,7 +117,6 @@ npm run typecheck
 orca plugin test .
 orca plugin dev load .     # Orca reloads it when files change
 npm run screenshots        # rebuilds assets/*.png from demo data (uses Edge; set CHROMIUM_CHANNEL elsewhere)
-npm run promo              # records promo/worker-explorer.webm from the same demo data
 ```
 
 Translations live in `src/i18n/`. `en.ts` holds the keys; a test checks that every language has
