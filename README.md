@@ -1,5 +1,9 @@
 # Worker Explorer for Orca
 
+[Plugin page](https://orca.dev/plugins/atoy0m0/orca-worker-explorer) ·
+[Get Orca](https://orca.dev) ·
+[All Orca plugins](https://orca.dev/plugins)
+
 ![Worker Explorer in the Orca Bot sidebar](assets/cover.png)
 
 An Explorer-style file browser for the right sidebar of Orca's Bot screen. Open any folder on your
@@ -42,9 +46,18 @@ computer, keep the folders you use as tabs, and work with files without leaving 
 
 ## Install
 
-```sh
-orca plugin install aToy0m0/orca-worker-explorer
-```
+Requires [Orca](https://orca.dev) on Windows or macOS.
+
+- **From the plugin page:** open the
+  [Worker Explorer page](https://orca.dev/plugins/atoy0m0/orca-worker-explorer) and follow its
+  install steps.
+- **In Orca:** open **Settings → Plugins**, choose **Add plugin → From a Git URL…**, and paste
+  `https://github.com/aToy0m0/orca-worker-explorer`.
+- **From a terminal:**
+
+  ```sh
+  orca plugin install aToy0m0/orca-worker-explorer
+  ```
 
 Orca shows the access below and asks you to approve it. Then open the right sidebar on the Bot
 screen and choose **Worker Explorer**.
